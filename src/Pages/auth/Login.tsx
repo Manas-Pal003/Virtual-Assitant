@@ -1,14 +1,33 @@
 // src/pages/auth/Login.tsx
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { setAuthUser, type UserRole } from "../../utils/auth";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Login submitted");
   };
+
+  const navigate = useNavigate();
+
+  const handleRoleLogin = (role: UserRole) => {
+  const user = {
+    name: role === "Admin" ? "Admin User" : "Normal User",
+    email: role === "Admin" ? "admin@example.com" : "user@example.com",
+    role,
+  };
+
+  setAuthUser(user);
+
+  if (role === "Admin") {
+    navigate("/admin/dashboard");
+  } else {
+    navigate("/dashboard");
+  }
+};
 
   return (
     <div className="min-h-screen w-full bg-slate-950 relative overflow-hidden flex items-center justify-center px-4 py-10">
@@ -77,7 +96,7 @@ const Login = () => {
               </p>
             </div>
 
-            <form onSubmit={handleLogin} className="space-y-5">
+            <form onSubmit={handleFormSubmit} className="space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Email Address
@@ -130,12 +149,23 @@ const Login = () => {
                 </a>
               </div>
 
-              <button
-                type="submit"
-                className="w-full rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-4 text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/40"
-              >
-                Login to Dashboard
-              </button>
+              <div className="grid gap-3">
+  <button
+    type="button"
+    onClick={() => handleRoleLogin("Admin")}
+    className="rounded-xl bg-blue-600 px-4 py-3 text-white font-bold transition hover:bg-blue-700"
+  >
+    Login as Admin
+  </button>
+
+  <button
+    type="button"
+    onClick={() => handleRoleLogin("User")}
+    className="rounded-xl bg-slate-700 px-4 py-3 text-white font-bold transition hover:bg-slate-600"
+  >
+    Login as User
+  </button>
+</div>
             </form>
 
             <div className="my-7 flex items-center gap-4">

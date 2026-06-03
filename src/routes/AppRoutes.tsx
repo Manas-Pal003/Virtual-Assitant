@@ -5,6 +5,10 @@ import {
   RouterProvider,
   Navigate,
 } from "react-router-dom";
+import { ProtectedRoute } from "./ProtectedRoute";
+import { adminRoutes } from "./Route.admin";
+import { RoleBasedRoute } from "./RoleBasedRoute";
+
 
 // Loading fallback
 const SuspenseLoader = () => (
@@ -16,11 +20,14 @@ const SuspenseLoader = () => (
 // Lazy imports
 const Login = lazy(() => import("../Pages/auth/Login"));
 const Register = lazy(() => import("../Pages/auth/Register"));
+const Unauthorized = lazy(() => import("../Pages/Unauthorized"));
 const NotFound = lazy(() => import("../Pages/NotFound"));
-const Dashboard = lazy(() => import("../Pages/dashboard/Dashboard"));
-const Tasks = lazy(() => import("../Pages/dashboard/Tasks"));
-const Chat = lazy(() => import("../Pages/dashboard/Chat"));
-const Files = lazy(() => import("../Pages/dashboard/Files"));
+const Dashboard = lazy(() => import("../Pages/users/Dashboard"));
+const Tasks = lazy(() => import("../Pages/users/Tasks"));
+const Chat = lazy(() => import("../Pages/users/Chat"));
+const Files = lazy(() => import("../Pages/users/Files"));
+const Notes = lazy(() => import("../Pages/users/Notes"));
+const Settings = lazy(() => import("../Pages/users/Settings"));
 
 export type AppRoute = RouteObject & {
   label?: string;
@@ -51,25 +58,56 @@ export const authRoutes: AppRoute = {
   ],
 };
 
+const DashboardLayout = lazy(() => import("../components/layout/DashboardLayout"));
+
 export const routes: RouteObject[] = [
   authRoutes,
   {
-  path: "dashboard",
-  element: withSuspense(<Dashboard />),
-},
-{
-  path: "dashboard/chat",
-  element: withSuspense(<Chat />),
-},
-{
-  path: "dashboard/tasks",
-  element: withSuspense(<Tasks />),
-},
-{
-  path: "dashboard/files",
-  element: withSuspense(<Files />),
-},
-
+    path: "dashboard",
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <RoleBasedRoute allowedRoles={["User", "Admin"]} />,
+        children: [
+          {
+            path: "",
+            element: withSuspense(<DashboardLayout />),
+            children: [
+              {
+                index: true,
+                element: withSuspense(<Dashboard />),
+              },
+              {
+                path: "chat",
+                element: withSuspense(<Chat />),
+              },
+              {
+                path: "tasks",
+                element: withSuspense(<Tasks />),
+              },
+              {
+                path: "notes",
+                element: withSuspense(<Notes />),
+              },
+              {
+                path: "files",
+                element: withSuspense(<Files />),
+              },
+              {
+                path: "settings",
+                element: withSuspense(<Settings />),
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  adminRoutes,
+  {
+    path: "unauthorized",
+    element: withSuspense(<Unauthorized />),
+  },
   // 404 Not Found Route
   {
     path: "*",
